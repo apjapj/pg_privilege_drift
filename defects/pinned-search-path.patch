@@ -1,0 +1,15 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -432,11 +432,7 @@
+           AND dep.objid = p.oid
+           AND dep.deptype = 'e'
+      )
+-     AND NOT EXISTS (
+-       SELECT 1
+-         FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) AS c
+-        WHERE c LIKE 'search_path=%'
+-     )
++     AND true -- defect: a pinned search_path is still reported as unpinned
+    ORDER BY 3;
+ 
+   -- 12. SECURITY DEFINER with a pinned search_path that is still unsafe. Two forms. pg_temp not

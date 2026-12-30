@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -246,7 +246,7 @@
+      )
+      AND acl.grantee = 0
+      AND (acl.privilege_type = 'CREATE'
+-          OR (acl.privilege_type = 'USAGE' AND n.nspname <> 'public'))
++          OR (acl.privilege_type = 'USAGE'))
+    ORDER BY 3, 5;
+ 
+   -- 6. PUBLIC on a database beyond the default CONNECT and TEMPORARY.

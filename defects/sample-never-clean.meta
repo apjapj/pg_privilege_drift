@@ -1,0 +1,6 @@
+id=sample-never-clean
+class=review
+found=v0.2 data-plane review, 2026-11-06
+fixed=0.1.0
+test=test/05_review.sql
+detail=The sampler forced the clean marker to false, so a sample with only review or not-established rows was reported unclean. test/05_review.sql asserts a clean sample is clean while its history still records the not-established rows.

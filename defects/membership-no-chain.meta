@@ -1,0 +1,6 @@
+id=membership-no-chain
+class=new-findings
+found=PR 1 five-findings review, 2026-11-07
+fixed=0.1.0
+test=test/08_new_findings.sql
+detail=The membership reader lost its recursive branch, so a role that reaches a superuser through a chain is not reported. test/08_new_findings.sql asserts the chained member and its path.

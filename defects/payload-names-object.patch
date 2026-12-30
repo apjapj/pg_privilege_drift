@@ -1,0 +1,10 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1637,6 +1637,7 @@
+       'previous_level', NULL,
+       'kind',           r.kind,
+       'certainty',      r.certainty,
++      'object',         r.object, -- defect: the onset names the object, md5 roles included
+       'alert_id',       v_alert_id,
+       'read',           'privilege_drift_alert'
+     )::text);

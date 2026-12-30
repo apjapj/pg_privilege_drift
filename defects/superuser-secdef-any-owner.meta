@@ -1,0 +1,6 @@
+id=superuser-secdef-any-owner
+class=diagnose
+found=power-paths review, 2026-12-28
+fixed=0.1.0
+test=test/11_power_paths.sql
+detail=The superuser SECURITY DEFINER query lost its owner filter, so a SECURITY DEFINER function owned by an ordinary role and granted to another role was reported as running with superuser rights. test/11_power_paths.sql asserts that function is not a finding.

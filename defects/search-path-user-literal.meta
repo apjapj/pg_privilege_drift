@@ -1,0 +1,6 @@
+id=search-path-user-literal
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=A SECURITY DEFINER function runs as its owner, so "$user" in its path is the owner schema. test/16_v020_findings.sql asserts a writable owner schema reached through "$user" is a finding.

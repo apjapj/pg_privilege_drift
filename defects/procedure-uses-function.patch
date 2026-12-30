@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -284,7 +284,7 @@
+                 pg_catalog.pg_get_function_identity_arguments(p.oid)),
+          'certain'::text,
+          format('REVOKE EXECUTE ON %s %I.%I(%s) FROM PUBLIC;',
+-                CASE WHEN p.prokind = 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
++                'FUNCTION', -- defect: a procedure uses FUNCTION
+                 n.nspname, p.proname,
+                 pg_catalog.pg_get_function_identity_arguments(p.oid)),
+          true,

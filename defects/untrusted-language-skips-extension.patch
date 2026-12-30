@@ -1,0 +1,15 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -783,6 +783,12 @@
+     FROM pg_catalog.pg_language l
+    WHERE NOT l.lanpltrusted
+      AND l.lanname NOT IN ('internal', 'c')
++     AND NOT EXISTS ( -- defect: a language an extension owns is skipped again, as in 0.1.0
++       SELECT 1 FROM pg_catalog.pg_depend dep
++        WHERE dep.classid = 'pg_language'::regclass
++          AND dep.objid = l.oid
++          AND dep.deptype = 'e'
++     )
+    ORDER BY 3;
+ 
+   -- 18. PUBLIC in a default ACL. It affects future objects, not current ones.

@@ -1,0 +1,16 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -707,12 +707,7 @@
+      AND pol.polcmd IN ('*', 'r')
+      AND 0::oid = ANY (pol.polroles)
+      AND pg_catalog.pg_get_expr(pol.polqual, pol.polrelid) = 'true'
+-     AND NOT EXISTS (
+-       SELECT 1 FROM pg_catalog.pg_policy r
+-        WHERE r.polrelid = pol.polrelid
+-          AND NOT r.polpermissive
+-          AND r.polcmd IN ('*', 'r')
+-     )
++     -- defect: a restrictive policy beside the USING (true) policy is ignored
+      AND n.nspname NOT LIKE 'pg\_%'
+      AND n.nspname <> 'information_schema'
+      AND NOT EXISTS (

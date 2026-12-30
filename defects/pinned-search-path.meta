@@ -1,0 +1,6 @@
+id=pinned-search-path
+class=diagnose
+found=Stage 2 Diagnose review, 2026-11-06
+fixed=0.1.0
+test=test/02_diagnose.sql
+detail=The unpinned-search_path check ignored proconfig, so a pinned SECURITY DEFINER function was reported. test/02_diagnose.sql asserts the pinned function is clean.

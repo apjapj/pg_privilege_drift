@@ -1,0 +1,6 @@
+id=alert-includes-review
+class=alert
+found=v0.2 alert-plane review, 2026-11-06
+fixed=0.1.0
+test=test/06_alert.sql
+detail=The onset sender lost its review-kind filter, so a no-session review row could alert. test/06_alert.sql asserts that a login role with no current session never enters the alert table.

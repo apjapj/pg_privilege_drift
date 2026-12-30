@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1611,7 +1611,7 @@
+       SELECT 1 FROM @extschema@.privilege_drift_accepted a
+        WHERE a.kind = r.kind AND a.object = r.object
+          AND a.grantee = coalesce(r.grantee, '') AND a.privilege = r.privilege
+-         AND (a.expires_at IS NULL OR a.expires_at > pg_catalog.now())
++         AND true -- defect: an expired acceptance still silences the alert
+     ) THEN
+       CONTINUE;
+     END IF;

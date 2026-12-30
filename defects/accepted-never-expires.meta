@@ -1,0 +1,6 @@
+id=accepted-never-expires
+class=review
+found=accepted-findings review, 2026-12-28
+fixed=0.1.0
+test=test/13_accepted.sql
+detail=The sender skipped every accepted finding without looking at the expiry, so an expired acceptance kept the finding silent for ever. test/13_accepted.sql moves an acceptance into the past and asserts the finding alerts again.

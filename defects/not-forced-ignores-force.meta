@@ -1,0 +1,6 @@
+id=not-forced-ignores-force
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=A table with FORCE ROW LEVEL SECURITY applies its policies to the owner too. test/16_v020_findings.sql asserts a forced table is not a finding.

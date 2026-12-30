@@ -1,0 +1,6 @@
+id=column-acl-ignored
+class=new-findings
+found=PR 1 five-findings review, 2026-11-07
+fixed=0.1.0
+test=test/08_new_findings.sql
+detail=The column reader was disabled, so a PUBLIC grant on one column is not reported. test/08_new_findings.sql asserts the SELECT and UPDATE column findings.

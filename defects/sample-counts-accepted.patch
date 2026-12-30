@@ -1,0 +1,10 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1357,7 +1357,6 @@
+              FROM @extschema@.privilege_drift_history h
+             WHERE h.sampled_at = v_at
+               AND h.certainty = 'certain'
+-              AND NOT h.accepted
+               AND h.kind NOT IN ('superuser with no current session',
+                                  'login role with no current session',
+                                  'expired login role',

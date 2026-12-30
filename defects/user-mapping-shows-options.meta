@@ -1,0 +1,6 @@
+id=user-mapping-shows-options
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=The user-mapping finding must say only whether a password is stored, never an option value. test/16_v020_findings.sql asserts no output carries the stored password.

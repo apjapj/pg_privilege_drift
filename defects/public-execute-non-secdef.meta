@@ -1,0 +1,6 @@
+id=public-execute-non-secdef
+class=diagnose
+found=Stage 2 Diagnose review, 2026-11-06
+fixed=0.1.0
+test=test/02_diagnose.sql
+detail=The PUBLIC EXECUTE query lost its prosecdef filter, so an ordinary function with the default PUBLIC EXECUTE is reported as a SECURITY DEFINER exposure. test/02_diagnose.sql asserts the ordinary function is not a finding.

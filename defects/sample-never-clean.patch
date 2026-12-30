@@ -1,0 +1,10 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1374,6 +1374,7 @@
+     INTO v_clean, v_unestablished, v_complete
+     FROM @extschema@.privilege_drift_history h
+    WHERE h.sampled_at = v_at;
++  v_clean := false; -- defect: the clean marker is always false
+ 
+   UPDATE @extschema@.privilege_drift_snapshot s
+      SET findings = v_count, clean = v_clean,

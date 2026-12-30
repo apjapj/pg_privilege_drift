@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1506,7 +1506,7 @@
+       FULL JOIN after a
+         ON a.kind = b.kind AND a.object = b.object
+        AND a.grantee = b.grantee AND a.privilege = b.privilege
+-     WHERE b.kind IS NULL OR a.kind IS NULL OR a.certainty <> b.certainty
++     WHERE b.kind IS NULL OR a.kind IS NULL -- defect: a certainty change is not a change
+   )
+   SELECT j.change, j.rank, j.kind, j.object, nullif(j.grantee, ''), j.privilege,
+          j.certainty_before, j.certainty_after,

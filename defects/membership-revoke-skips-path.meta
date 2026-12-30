@@ -1,0 +1,6 @@
+id=membership-revoke-skips-path
+class=act
+found=power-paths review, 2026-12-28
+fixed=0.1.0
+test=test/08_new_findings.sql
+detail=For a chained superuser membership the command revoked the superuser from the member, which was never granted it directly, so running the printed statement left the path in place. test/08_new_findings.sql runs the printed chained command and asserts the finding is gone.
