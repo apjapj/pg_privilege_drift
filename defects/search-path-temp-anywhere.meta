@@ -1,0 +1,6 @@
+id=search-path-temp-anywhere
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=pg_temp listed before another schema still lets a temporary object shadow that schema's objects. test/16_v020_findings.sql asserts pg_temp in the middle is a finding.

@@ -1,4 +1,4 @@
-# Variant coverage: PostgreSQL 14 to 19.0
+# Variant coverage: PostgreSQL 14 to 19
 
 This is the variant matrix, with the proof that exists
 in the tree after the five-findings and variant PRs. `test/09_variants.sql` runs on every major;
@@ -29,6 +29,11 @@ is not; it is recorded as an audit finding rather than counted as a pass.
 | Identifiers: mixed case, reserved word | pass | pass | pass | pass | pass | pass | `test/03_command.sql` and `test/09_variants.sql` |
 | Identifiers: long name, embedded quote | not established | not established | not established | not established | not established | not established | not tested; `quote_ident` is used on every path |
 | Role names: `pg_` prefix, `PUBLIC` pseudo-role, `postgres` | pass | pass | pass | pass | pass | pass | `test/09_variants.sql` asserts a system role is not reported; `PUBLIC` is a grantee, never a role |
+| 0.2.0 untrusted languages: hand-made and extension-owned; functions with default, revoked and named-role EXECUTE; SECURITY DEFINER; extension-owned function | pass | pass | pass | pass | pass | pass | `test/16_v020_findings.sql`; the language reuses PL/pgSQL's handler, since the images have no plperlu |
+| 0.2.0 pinned search_path forms: pg_temp last, missing, in the middle; empty; quoted name; writable by a role, by PUBLIC, through `"$user"`; owner's own schema | pass | pass | pass | pass | pass | pass | `test/16_v020_findings.sql` |
+| 0.2.0 foreign data: PUBLIC user mapping with and without a password, read by a role that cannot see the options; PUBLIC on a wrapper, a server and `pg_default` | pass | pass | pass | pass | pass | pass | `test/16_v020_findings.sql`; no output carries the password |
+| 0.2.0 row security: policies with row security off; permissive USING (true) for PUBLIC, with a restrictive policy, for a named role; login owner, forced, superuser owner | pass | pass | pass | pass | pass | pass | `test/16_v020_findings.sql` |
+| 0.2.0 login role owns objects; `pg_create_subscription` (16 and later; absent on 14 and 15) | pass | pass | pass | pass | pass | pass | `test/16_v020_findings.sql` |
 
 A `not established` cell is not a pass. The audit's coverage table records every one of these gaps,
 and a later test that closes one records the major and the test that proves it.

@@ -1,0 +1,6 @@
+id=untrusted-function-explicit-acl-only
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=Reading proacl without acldefault misses the default PUBLIC EXECUTE that every new function has. test/16_v020_findings.sql asserts the default grant is a finding.

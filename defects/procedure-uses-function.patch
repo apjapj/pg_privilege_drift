@@ -1,6 +1,6 @@
---- a/pg_privilege_drift--0.1.0.sql
-+++ b/pg_privilege_drift--0.1.0.sql
-@@ -219,7 +219,7 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -284,7 +284,7 @@
                  pg_catalog.pg_get_function_identity_arguments(p.oid)),
           'certain'::text,
           format('REVOKE EXECUTE ON %s %I.%I(%s) FROM PUBLIC;',

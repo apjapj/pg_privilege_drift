@@ -1,6 +1,6 @@
---- a/pg_privilege_drift--0.1.0.sql
-+++ b/pg_privilege_drift--0.1.0.sql
-@@ -711,6 +711,7 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1374,6 +1374,7 @@
      INTO v_clean, v_unestablished, v_complete
      FROM @extschema@.privilege_drift_history h
     WHERE h.sampled_at = v_at;

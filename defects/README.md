@@ -1,7 +1,7 @@
 # defects: re-injecting the bugs the tests already caught
 
 Each pair here is one defect: `<id>.patch` reverses the fix against
-`pg_privilege_drift--0.1.0.sql`, and `<id>.meta` names the test that must fail while the patch is
+`pg_privilege_drift--0.2.0.sql`, and `<id>.meta` names the test that must fail while the patch is
 applied. `scripts/check-defects.sh` runs the named test on the pristine tree (the control, which must
 pass) and on the patched tree (which must fail), then reports how many recorded defects are still
 caught.

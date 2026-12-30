@@ -1,0 +1,12 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -387,8 +387,7 @@
+     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+     JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+     JOIN pg_catalog.pg_roles o ON o.oid = p.proowner
+-    CROSS JOIN LATERAL pg_catalog.aclexplode(
+-      coalesce(p.proacl, pg_catalog.acldefault('f'::"char", p.proowner))) acl
++    CROSS JOIN LATERAL pg_catalog.aclexplode(p.proacl) acl -- defect: the default PUBLIC EXECUTE is missed
+     LEFT JOIN pg_catalog.pg_roles g ON g.oid = acl.grantee
+    WHERE NOT l.lanpltrusted
+      AND l.lanname NOT IN ('internal', 'c')

@@ -1,6 +1,6 @@
---- a/pg_privilege_drift--0.1.0.sql
-+++ b/pg_privilege_drift--0.1.0.sql
-@@ -1244,6 +1244,7 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1637,6 +1637,7 @@
        'previous_level', NULL,
        'kind',           r.kind,
        'certainty',      r.certainty,

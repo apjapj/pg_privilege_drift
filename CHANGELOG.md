@@ -1,5 +1,20 @@
 # pg_privilege_drift changes
 
+## 0.2.0 (2026-12-30)
+
+- Untrusted languages that an extension installed, such as `plperlu` and `plpython3u`, are now reported. 0.1.0 skipped them, so on most servers the finding never appeared. The kind, object and privilege are unchanged, and the evidence names the extension.
+- New finding: functions written in an untrusted language that PUBLIC or another role can execute, including the default PUBLIC `EXECUTE`. `SECURITY DEFINER` ones are their own kind, `untrusted security definer`, and rank first. Each row prints the `REVOKE`.
+- New finding: `SECURITY DEFINER` functions whose pinned `search_path` is still unsafe, because `pg_temp` is not listed last or because a listed schema lets PUBLIC or another role create objects. The first prints the corrected `ALTER FUNCTION ... SET search_path`; the second is review-only.
+- New finding: a user mapping for PUBLIC on a foreign server. It says whether a password is stored, and only to a role that may read the options; no option value is ever returned.
+- New finding: PUBLIC grants on foreign-data wrappers, foreign servers and tablespaces.
+- New finding: row-level security that does nothing. That covers policies on a table whose row security is off, a permissive `USING (true)` policy for PUBLIC with no restrictive policy, and row security on a table owned by a login role without `FORCE ROW LEVEL SECURITY`.
+- New review item: login roles that own objects in the current database or the shared catalogs. It never alerts and never makes a sample unclean.
+- `pg_create_subscription` (PostgreSQL 16 and later) joins the powerful predefined roles.
+- Ranks are renumbered so the list stays worst first. Findings are identified by kind, object, grantee and privilege, so acceptances, history and standing alerts carry over.
+- The extension comment, and so the PGXN abstract, is now "Who can do more than they should?".
+- Upgrade: the 0.1.0 script moved to `previous/`. `scripts/check-upgrade.sh` proves that the 0.1.0 to 0.2.0 update matches a fresh install (members, definitions, ACLs, comments, columns and configuration tables), and CI runs it.
+- Eight new recorded defects for the new checks; `test/16_v020_findings.sql` covers them.
+
 ## 0.1.0 (2026-12-29)
 
 The first public release.

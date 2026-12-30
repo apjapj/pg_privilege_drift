@@ -1,0 +1,12 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -511,8 +511,7 @@
+          'low; test the function after the change'::text,
+          'whether the body uses an unqualified table, view or type name is not established'::text
+     FROM secdef s
+-   WHERE coalesce((SELECT e.name FROM entries e WHERE e.oid = s.oid ORDER BY e.ord DESC LIMIT 1), '')
+-         <> 'pg_temp'
++   WHERE NOT EXISTS (SELECT 1 FROM entries e WHERE e.oid = s.oid AND e.name = 'pg_temp') -- defect: pg_temp anywhere passes
+   UNION ALL
+   SELECT 12,
+          'unsafe search_path'::text,

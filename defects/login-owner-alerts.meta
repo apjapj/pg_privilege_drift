@@ -1,0 +1,6 @@
+id=login-owner-alerts
+class=diagnose
+found=0.2.0 feature review, 2026-12-30
+fixed=0.2.0
+test=test/16_v020_findings.sql
+detail=Login roles that own objects are a review item and must not alert. test/16_v020_findings.sql asserts privilege_drift_notify() stores no alert of that kind.
