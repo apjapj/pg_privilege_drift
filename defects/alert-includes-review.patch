@@ -1,0 +1,14 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -1203,10 +1203,7 @@
+            @extschema@.privilege_drift_subject(d.kind, d.object, coalesce(d.grantee, ''), d.privilege) AS subject
+       FROM @extschema@.privilege_drift() d
+      WHERE d.certainty = 'certain'
+-       AND d.kind NOT IN ('superuser with no current session',
+-                          'login role with no current session',
+-                          'expired login role',
+-                          'untrusted language')
++     -- defect: review-only rows are eligible to alert
+      ORDER BY d.rank, d.object, d.privilege
+   LOOP
+     IF v_read_accepted AND EXISTS (

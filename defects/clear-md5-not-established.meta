@@ -1,0 +1,6 @@
+id=clear-md5-not-established
+class=alert
+found=complete audit, 2026-11-07
+fixed=0.1.0
+test=test/10_alert_md5_guard.sql
+detail=The resolver lost its md5 visibility guard, so a non-superuser cleared an md5 role alert that was only not established. test/10_alert_md5_guard.sql asserts the md5 alert remains and the non-md5 alert clears.

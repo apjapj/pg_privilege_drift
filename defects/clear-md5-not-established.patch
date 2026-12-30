@@ -1,0 +1,16 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -1271,13 +1271,6 @@
+   v_is_super := coalesce(v_is_super, false);
+ 
+   FOR a IN SELECT * FROM @extschema@.privilege_drift_alert ORDER BY subject LOOP
+-    -- A non-superuser cannot see pg_authid; an md5 role alert is merely not established for that
+-    -- caller and must not be cleared. The setting row has its own kind and can be cleared by any
+-    -- role because reset_val is readable.
+-    IF a.kind = 'md5 credential' AND NOT v_is_super THEN
+-      CONTINUE;
+-    END IF;
+-
+     -- An active acceptance clears a standing alert, so the finding can alert again when the
+     -- acceptance expires.
+     IF v_read_accepted AND EXISTS (

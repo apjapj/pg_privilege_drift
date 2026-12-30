@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -32,7 +32,7 @@
+ )
+ LANGUAGE plpgsql
+ STABLE
+-SET search_path = pg_catalog, pg_temp
++SET search_path = @extschema@, pg_catalog, pg_temp -- defect: the extension schema is searched before the catalog
+ AS $fn$
+ DECLARE
+   v_is_super    boolean;

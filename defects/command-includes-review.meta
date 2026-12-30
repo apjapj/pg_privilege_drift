@@ -1,0 +1,6 @@
+id=command-includes-review
+class=act
+found=Stage 3 Act review, 2026-11-06
+fixed=0.1.0
+test=test/03_command.sql
+detail=The command reader lost its actionable filter, so a review-only no-session row is printed as a command. test/03_command.sql asserts that row has no command and that the reader returns exactly the actionable findings.

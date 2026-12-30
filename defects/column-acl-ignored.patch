@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -467,7 +467,7 @@
+     JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+     CROSS JOIN LATERAL pg_catalog.aclexplode(a.attacl) acl
+-   WHERE a.attacl IS NOT NULL
++   WHERE a.attacl IS NOT NULL AND false -- defect: column ACLs ignored
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+      AND c.relkind IN ('r', 'p', 'v', 'm', 'f')

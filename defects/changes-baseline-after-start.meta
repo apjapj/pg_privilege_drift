@@ -1,0 +1,6 @@
+id=changes-baseline-after-start
+class=review
+found=changes review, 2026-12-28
+fixed=0.1.0
+test=test/12_changes.sql
+detail=privilege_drift_changes() took its baseline from the first sample after the start time instead of the last one at or before it, so a change between the two was hidden and the window looked shorter than asked. test/12_changes.sql asserts the baseline sample and the appeared and gone rows.

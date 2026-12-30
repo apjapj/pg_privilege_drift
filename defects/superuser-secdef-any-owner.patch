@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -326,7 +326,7 @@
+          'whether the body can be abused (dynamic SQL, unqualified names) is not established'::text
+     FROM pg_catalog.pg_proc p
+     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+-    JOIN pg_catalog.pg_roles o ON o.oid = p.proowner AND o.rolsuper
++    JOIN pg_catalog.pg_roles o ON o.oid = p.proowner -- defect: any owner
+     CROSS JOIN LATERAL pg_catalog.aclexplode(
+       coalesce(p.proacl, pg_catalog.acldefault('f'::"char", p.proowner))) acl
+     JOIN pg_catalog.pg_roles g ON g.oid = acl.grantee

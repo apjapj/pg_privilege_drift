@@ -1,0 +1,6 @@
+id=public-usage-baseline
+class=diagnose
+found=Stage 2 Diagnose review, 2026-11-06
+fixed=0.1.0
+test=test/02_diagnose.sql
+detail=The public schema USAGE baseline was treated as a finding. test/02_diagnose.sql asserts PUBLIC USAGE on the public schema is not reported.

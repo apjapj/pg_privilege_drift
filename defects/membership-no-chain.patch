@@ -1,0 +1,19 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -55,16 +55,6 @@
+       FROM pg_catalog.pg_auth_members m
+       JOIN pg_catalog.pg_roles s ON s.oid = m.roleid AND s.rolsuper
+      WHERE coalesce((pg_catalog.to_jsonb(m)->>'set_option')::boolean, true)
+-    UNION ALL
+-    SELECT m.member,
+-           ms.super_oid,
+-           ARRAY[m.member] || ms.path,
+-           ms.depth + 1
+-      FROM pg_catalog.pg_auth_members m
+-      JOIN membership ms ON m.roleid = ms.member_oid
+-     WHERE NOT (m.member = ANY (ms.path))
+-       AND ms.depth < 16
+-       AND coalesce((pg_catalog.to_jsonb(m)->>'set_option')::boolean, true)
+   )
+   SELECT 1,
+          'superuser through membership'::text,

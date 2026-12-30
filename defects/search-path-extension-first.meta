@@ -1,0 +1,6 @@
+id=search-path-extension-first
+class=security
+found=family release audit (FAM-2), 2026-12-28
+fixed=0.1.0
+test=test/14_search_path_hijack.sql
+detail=privilege_drift() searched the extension schema before pg_catalog, so a role that can create objects there (public on PostgreSQL 14) could plant a look-alike of a catalog function the reader calls unqualified and become superuser when a superuser ran the reader. test/14_search_path_hijack.sql plants the look-alikes and asserts the planter stays an ordinary role.

@@ -1,0 +1,6 @@
+id=procedure-uses-function
+class=variants
+found=PR 2 variant review, 2026-11-07
+fixed=0.1.0
+test=test/09_variants.sql
+detail=The public-execute command always used ON FUNCTION, so a procedure's statement was not valid. test/09_variants.sql asserts ON PROCEDURE for a procedure.

@@ -1,0 +1,6 @@
+id=changes-ignores-certainty
+class=review
+found=changes review, 2026-12-28
+fixed=0.1.0
+test=test/12_changes.sql
+detail=privilege_drift_changes() compared only the finding identity, so a finding that moved from not established to certain (the md5 role check read first without and then with superuser) was not reported. test/12_changes.sql asserts the certainty change with both values.

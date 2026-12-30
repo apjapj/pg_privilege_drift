@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -161,7 +161,7 @@
+                    FROM unnest(ms.path) WITH ORDINALITY AS u(oid, ord)
+                    JOIN pg_catalog.pg_roles r ON r.oid = u.oid)),
+          'certain'::text,
+-         format('REVOKE %I FROM %I;', first_hop.rolname, member.rolname),
++         format('REVOKE %I FROM %I;', p.rolname, member.rolname), -- defect: names the predefined role, not the first hop
+          true,
+          format('removes the first membership on the path; the role loses what %I gives through it',
+                 p.rolname)::text,

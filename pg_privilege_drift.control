@@ -1,0 +1,5 @@
+# pg_privilege_drift extension
+comment = 'Find privilege exposure: PUBLIC grants, SECURITY DEFINER, md5, superuser paths'
+default_version = '0.1.0'
+relocatable = false
+trusted = false

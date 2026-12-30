@@ -1,0 +1,14 @@
+--- a/pg_privilege_drift--0.1.0.sql
++++ b/pg_privilege_drift--0.1.0.sql
+@@ -912,9 +912,9 @@
+ 
+   -- The baseline is the last sample at or before the start; the end is the last sample at or before
+   -- the end time. Without both, "no change" cannot be told from "not sampled", so it refuses.
+-  SELECT max(s.sampled_at) INTO v_from
++  SELECT min(s.sampled_at) INTO v_from -- defect: the first sample after the start
+     FROM @extschema@.privilege_drift_snapshot s
+-   WHERE s.sampled_at <= p_since;
++   WHERE s.sampled_at >= p_since;
+   IF v_from IS NULL THEN
+     RAISE EXCEPTION 'privilege_drift_changes: no sample at or before %; the earliest sample is %',
+       p_since, coalesce((SELECT min(s.sampled_at)::text FROM @extschema@.privilege_drift_snapshot s), 'none')
