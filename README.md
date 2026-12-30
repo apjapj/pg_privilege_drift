@@ -2,6 +2,8 @@
 
 **Who can do more than they should?**
 
+![Terminal output of pg_privilege_drift on PostgreSQL 18: a role that can read server files, a table readable by PUBLIC, a security definer function executable by PUBLIC and its unpinned search_path, each with the REVOKE or ALTER that fixes it.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_privilege_drift.png)
+
 `pg_privilege_drift` finds privilege exposure in a PostgreSQL database with no configuration: PUBLIC
 grants, `SECURITY DEFINER` functions that anyone can call or that leave `search_path` open, md5
 password hashes, superusers and the roles that can become one, and powerful role attributes. Each
