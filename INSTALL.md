@@ -9,7 +9,7 @@
 | PostgreSQL | **14 or later.** |
 | Preloaded libraries | None. Pure SQL, no restart. |
 | Privileges to install | A superuser, for `CREATE EXTENSION`. |
-| Reads | Role and membership catalogs, ACLs, `pg_attribute`, `pg_language`, `pg_largeobject_metadata` and `pg_stat_activity`. The md5 check reads only the prefix of `pg_authid.rolpassword`, and only as a superuser. |
+| Reads | Role and membership catalogs, ACLs, `pg_attribute`, `pg_language`, `pg_policy`, `pg_shdepend`, the foreign-data catalogs, `pg_user_mappings`, `pg_largeobject_metadata` and `pg_stat_activity`. The md5 check reads only the prefix of `pg_authid.rolpassword`, and only as a superuser. The user-mapping check reads only whether a `password` option exists, never its value. |
 
 ## Install
 
@@ -36,8 +36,8 @@ psql -f scripts/sql/uninstall.sql
 
 ## Grants matrix
 
-**The tree now has the Diagnose readers, the Act command and the v0.2 Review data and alert planes.**
-The matrix below includes the snapshot, history, alert, sampler, pruner and alerter grants.
+The matrix covers the readers, the command, the snapshot, history, alert and acceptance tables, the
+sampler, the pruner and the alerter.
 
 | Object | Grant | Why | Without it |
 |---|---|---|---|
@@ -45,6 +45,7 @@ The matrix below includes the snapshot, history, alert, sampler, pruner and aler
 | `pg_roles`, `pg_class`, `pg_namespace`, `pg_proc`, `pg_database`, `pg_default_acl` | readable by any role | the PUBLIC grant, `SECURITY DEFINER` and default-ACL findings | not applicable; these catalogs are readable |
 | `pg_authid` | superuser only, for the md5 prefix | the md5 credential finding | the md5 row is **not established**, never "no md5" |
 | `pg_read_all_stats` | optional | names and query text of other sessions | session existence is visible from `usesysid`; only names and query text are hidden |
+| `pg_user_mappings` options | superuser, or a member of the foreign server's owner | whether a PUBLIC user mapping stores a password | the mapping is still reported; the evidence says its options are not readable |
 | `privilege_drift()` | `EXECUTE` to the monitoring role | the ranked findings | refused |
 | `privilege_drift_text()` | `EXECUTE` to the monitoring role | the rendered findings | refused |
 | `privilege_drift_command()` | `EXECUTE` to the security role | the printed `REVOKE` or `ALTER`, its cost and risk | refused |
@@ -89,7 +90,7 @@ GRANT SELECT ON TABLE privilege_drift_accepted TO pd_alerter, pd_sampler;
 ```bash
 make defects PG=14     # each recorded defect must make its named test fail
 make check-uninstall   # no function or relation survives DROP EXTENSION
-make check-upgrade     # first release: install, drop and reinstall
+make check-upgrade     # 0.1.0 + ALTER EXTENSION UPDATE must match a fresh 0.2.0
 make bench-overhead    # stated fixture, self-check and median read time
 ```
 
@@ -108,5 +109,5 @@ claims that a grant is unintended. It prints a statement and leaves the decision
 DROP EXTENSION pg_privilege_drift;
 ```
 
-The v0.2 data and alert planes keep snapshot, history, acceptance and alert state. `DROP EXTENSION` removes
+The extension keeps snapshot, history, acceptance and alert state. `DROP EXTENSION` removes
 them; export the history first if it is needed.

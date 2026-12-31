@@ -1,0 +1,12 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -740,8 +740,7 @@
+     JOIN pg_catalog.pg_roles o ON o.oid = c.relowner
+    WHERE c.relkind IN ('r', 'p')
+      AND c.relrowsecurity
+-     AND NOT c.relforcerowsecurity
+-     AND o.rolcanlogin
++     AND o.rolcanlogin -- defect: FORCE ROW LEVEL SECURITY is not read
+      AND NOT o.rolsuper
+      AND NOT o.rolbypassrls
+      AND n.nspname NOT LIKE 'pg\_%'

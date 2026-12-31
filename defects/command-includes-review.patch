@@ -1,6 +1,6 @@
---- a/pg_privilege_drift--0.1.0.sql
-+++ b/pg_privilege_drift--0.1.0.sql
-@@ -866,7 +866,7 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1256,7 +1256,7 @@
        ON a.kind = d.kind AND a.object = d.object
       AND a.grantee = coalesce(d.grantee, '') AND a.privilege = d.privilege
       AND (a.expires_at IS NULL OR a.expires_at > pg_catalog.now())

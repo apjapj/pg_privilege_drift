@@ -1,0 +1,12 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -1603,8 +1603,7 @@
+        AND d.kind NOT IN ('superuser with no current session',
+                           'login role with no current session',
+                           'expired login role',
+-                          'untrusted language',
+-                          'login role owns objects')
++                          'untrusted language') -- defect: login role owns objects alerts
+      ORDER BY d.rank, d.object, d.privilege
+   LOOP
+     IF v_read_accepted AND EXISTS (

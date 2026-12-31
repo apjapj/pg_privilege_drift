@@ -1,0 +1,11 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -558,7 +558,7 @@
+                        THEN 'exists; its options are not readable by this role'
+                      WHEN EXISTS (SELECT 1 FROM unnest(um.umoptions) AS o(opt)
+                                    WHERE o.opt LIKE 'password=%')
+-                       THEN 'stores a password, so every role that can use the server connects as the remote user it names'
++                       THEN 'stores ' || array_to_string(um.umoptions, ', ') -- defect: option values reach the output
+                      ELSE 'stores no password option' END,
+                 coalesce((SELECT string_agg(CASE WHEN a.grantee = 0 THEN 'PUBLIC'
+                                                  ELSE quote_ident(r.rolname) END,

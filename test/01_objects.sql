@@ -9,8 +9,8 @@ SELECT plan(7);
 
 SELECT is(
     (SELECT extversion FROM pg_extension WHERE extname = 'pg_privilege_drift'),
-    '0.1.0',
-    'the extension reports version 0.1.0'
+    '0.2.0',
+    'the extension reports version 0.2.0'
 );
 
 SELECT ok(

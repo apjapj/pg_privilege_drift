@@ -9,7 +9,17 @@ mode=${PGREG_MODE:-runner}
 cc=${PGREG_CONTAINER:-}
 
 case "$phase" in
-    setup) : ;;
+    setup)
+        # Host mode: ci/job.sh copies only the default version script. The upgrade check needs the
+        # 0.1.0 script (in previous/) and the update script too.
+        if [ "$mode" = host ]; then
+            extdir="$(docker exec "$cc" pg_config --sharedir)/extension"
+            for f in pg_privilege_drift--*.sql previous/pg_privilege_drift--*.sql; do
+                [ -f "$f" ] || continue
+                docker cp "$f" "$cc:$extdir/${f##*/}" >/dev/null || exit 1
+            done
+        fi
+        ;;
     checks)
         fail=0
         case "$mode" in

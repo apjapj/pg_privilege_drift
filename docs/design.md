@@ -1,7 +1,7 @@
 # pg_privilege_drift: design note
 
-**Status: the design behind 0.1.0. The v0.1 Diagnose and Act readers and the v0.2 Review data and alert planes are implemented; the findings of the complete code audit are fixed.**
-**The v0.1 findings are proved on PostgreSQL 14 to 19.0; the v0.2 additions are proved as they land.**
+**Status: the design behind 0.2.0. The Diagnose and Act readers, the Review data plane and the alert plane are implemented; the findings of the complete code audit are fixed. 0.2.0 adds the findings in "Findings added in 0.2.0".**
+**Every finding is proved on PostgreSQL 14 to 19 by the fixtures in `test/` and the defect suite.**
 
 ## The question
 
@@ -43,32 +43,50 @@ The `public` schema is treated as a baseline for `USAGE` only; `CREATE` is a fin
 because it lets any role create objects in the default schema. Default `PUBLIC` `CONNECT`/`TEMP` on a
 database is not a finding; other PUBLIC database privileges are. System catalogs (`pg_catalog`,
 `information_schema`, `pg_toast`) and extension-owned objects are not findings; their defaults are
-PostgreSQL's or the extension's, not this database's drift.
+PostgreSQL's or the extension's, not this database's drift. Two exceptions, from 0.2.0: an untrusted
+language and a function written in one are reported even when an extension owns them, because
+`plperlu` and `plpython3u` always come as extensions and the exposure is the same.
 
 Rank certain exposures first: PUBLIC on user relations and schemas, SECURITY DEFINER functions with
 PUBLIC execute or no pinned `search_path`, md5 credential hashes, then default ACLs. The "unused" rows are
 review items last; they are not proved unused.
 
 
-### Findings added after v0.1
+### Findings added before 0.1.0
 
 | Finding | What the catalog shows | Certainty | Act, with cost and risk |
 |---|---|---|---|
 | **Superuser through membership** | `pg_auth_members` reaches a role with `rolsuper` true, directly or through a chain. | certain from the path; a cycle is not followed | `REVOKE <first role on the path> FROM <member>`; automation that `SET ROLE` through the path loses it |
 | **Privileged role attribute** | A non-superuser role has `rolcreaterole`, `rolcreatedb`, `rolbypassrls` or `rolreplication`. | certain | `ALTER ROLE <role> NO<attribute>`; automation that needs the attribute fails |
 | **PUBLIC on a column** | `pg_attribute.attacl` has a PUBLIC grant on a column of a user relation. | certain | `REVOKE <privilege> (<column>) ON TABLE <table> FROM PUBLIC`; callers that relied on the column grant lose it |
-| **Untrusted language installed** | `pg_language.lanpltrusted` is false for a user-created language; extension-owned languages are excluded. | certain that it is installed; the PUBLIC form is impossible | Review only: only superusers can use an untrusted language; drop it only if no object depends on it. No command is printed |
+| **Untrusted language installed** | `pg_language.lanpltrusted` is false, other than the built-in `c` and `internal`. Since 0.2.0 a language an extension owns is reported too, and the evidence names the extension. | certain that it is installed; the PUBLIC form is impossible | Review only: only superusers can create functions in it, but anyone with `EXECUTE` runs them (see the untrusted-language function finding); drop it only if no object depends on it. No command is printed |
 | **PUBLIC on a large object** | `pg_largeobject_metadata.lomacl` has a PUBLIC grant. | certain | `REVOKE <privilege> ON LARGE OBJECT <oid> FROM PUBLIC`; callers that relied on the grant lose it |
-| **Powerful predefined role** | `pg_auth_members` reaches `pg_execute_server_program`, `pg_read_server_files`, `pg_write_server_files`, `pg_read_all_data`, `pg_write_all_data` or `pg_signal_backend`, directly or through a chain, for a non-superuser role. On 16 and later a grant with neither INHERIT nor SET gives nothing and is not followed. | certain from the path | `REVOKE <first role on the path> FROM <member>`; automation that needs the power fails |
+| **Powerful predefined role** | `pg_auth_members` reaches `pg_execute_server_program`, `pg_read_server_files`, `pg_write_server_files`, `pg_read_all_data`, `pg_write_all_data`, `pg_signal_backend` or (16 and later, from 0.2.0) `pg_create_subscription`, directly or through a chain, for a non-superuser role. On 16 and later a grant with neither INHERIT nor SET gives nothing and is not followed. | certain from the path | `REVOKE <first role on the path> FROM <member>`; automation that needs the power fails |
 | **Superuser SECURITY DEFINER callable by a role** | `prosecdef` true, the owner is a superuser, and `proacl` grants `EXECUTE` to a non-superuser role other than the owner. The PUBLIC form is the PUBLIC execute finding. | certain that the role can call it; whether the body can be abused is not established | `REVOKE EXECUTE ON FUNCTION <signature> FROM <role>`; the role loses the function |
 
 The untrusted-language finding is deliberately **not** called "open to PUBLIC": PostgreSQL refuses
-`GRANT` and `REVOKE` on an untrusted language and lets only superusers use it. The row reports the
-installed language and says that the PUBLIC variant cannot exist.
+`GRANT` and `REVOKE` on an untrusted language and lets only superusers create functions in it. The row
+reports the installed language and says that the PUBLIC variant cannot exist. Who can run the
+functions written in it is the separate finding below.
 
-## Deferred to v0.2: Detect and Review
+### Findings added in 0.2.0
 
-The v0.2 **data plane** is now on main: `privilege_drift_sample()`, `privilege_drift_snapshot`,
+| Finding | What the catalog shows | Certainty | Act, with cost and risk |
+|---|---|---|---|
+| **Untrusted-language function others can execute** | A function whose `prolang` is untrusted (not `c` or `internal`) and whose `proacl`, or the default PUBLIC `EXECUTE` when it is null, lets PUBLIC or a non-superuser role other than the owner execute it. Kind `untrusted security definer` when `prosecdef` is true (ranked first), otherwise `untrusted language function`. Extension-owned functions are included. | certain that the role can run it; whether the arguments can steer a file, program or network call in the body is not established | `REVOKE EXECUTE ON FUNCTION <signature> FROM PUBLIC` or `FROM <role>`; callers outside the intended role lose the function |
+| **Unsafe pinned `search_path`** | A `SECURITY DEFINER` function with a `search_path` entry in `proconfig` where `pg_temp` is not the last element (unlisted, it is searched first for relations and types), or where a listed schema grants `CREATE` to PUBLIC or to a non-superuser role other than the owner. `"$user"` is the owner. `pg_database_owner` is the database's owner. | certain from the stored setting and the schema ACL; whether the body uses an unqualified name is not established | `pg_temp` form: `ALTER FUNCTION <signature> SET search_path = <same list>, pg_temp`. Writable-schema form: review only, naming both remedies (remove the schema from the path, or `REVOKE CREATE ON SCHEMA`) |
+| **User mapping for PUBLIC** | `pg_user_mappings` has `umuser` = 0 for a server. Whether its options hold a `password` key is said only when the caller may read them (a superuser or a member of the server's owner); no option value is ever returned. The evidence lists who has `USAGE` on the server. | certain that the mapping exists | `DROP USER MAPPING FOR PUBLIC SERVER <server>`; roles that used it lose remote access until each has its own mapping |
+| **PUBLIC on a foreign-data wrapper, foreign server or tablespace** | `fdwacl`, `srvacl` or `spcacl` has a PUBLIC entry. None has one by default. | certain | `REVOKE <privilege> ON FOREIGN DATA WRAPPER`, `FOREIGN SERVER` or `TABLESPACE <name> FROM PUBLIC` |
+| **Row-level security that does nothing** | `row security off`: a table with rows in `pg_policy` and `relrowsecurity` false. `policy allows every row`: a permissive `ALL` or `SELECT` policy for PUBLIC whose `USING` is `true`, with no restrictive `ALL` or `SELECT` policy on the table. `row security not forced`: `relrowsecurity` true, `relforcerowsecurity` false, and the owner can log in and is neither superuser nor `BYPASSRLS`. | certain | `ENABLE ROW LEVEL SECURITY`; review the every-row policy (no command); `FORCE ROW LEVEL SECURITY`. Each names who loses rows |
+| **Login role owns objects** | A non-superuser login role is the owner (`pg_shdepend` deptype `o`) of objects in the current database or the shared catalogs. | certain for this database; other databases are not counted | Review only: move ownership to a role that cannot log in (`REASSIGN OWNED BY ... TO <owner role>`) and grant the login what it needs. It never alerts |
+
+0.2.0 renumbers the ranks so that the list stays worst first. A finding is identified by its kind,
+object, grantee and privilege, never by its rank, so acceptances, history and standing alerts carry
+over the update.
+
+## Review and alerts
+
+The **data plane**: `privilege_drift_sample()`, `privilege_drift_snapshot`,
 `privilege_drift_history` and `privilege_drift_prune()` with a 30-day default. The history stores
 the finding identity only, never a credential, hash or query text. `clean` means no certain,
 alertable exposure; `complete` is false when any not-established row exists. The review kinds do
@@ -88,9 +106,9 @@ channel, so the payload never carries a role or object name (the md5 finding nam
 superuser may read): its subject is `privilege <kind> #<alert_id>`, and it carries the kind, the
 certainty, the `alert_id` and `read` = `privilege_drift_alert`, the table, closed to `PUBLIC`, that
 holds the names. Only certain findings alert; the
-no-session, expired-role and untrusted-language review findings and every not-established row stay history-only. A
+no-session, expired-role, untrusted-language and login-owner review findings and every not-established row stay history-only. A
 non-superuser does not clear an md5 role alert that is only not established for that caller. There
-is no escalation in v0.2: level is 1 and previous_level is null at onset.
+is no escalation: level is 1 and previous_level is null at onset.
 
 ## Accepted findings
 
@@ -141,13 +159,13 @@ sessions' names and query text; session existence comes from the visible `usesys
 is not established. The `password_encryption` setting is readable by any role. Every function pins `search_path = pg_catalog, pg_temp` and names its own objects with the extension schema, so a look-alike planted in that schema (for example `public` on PostgreSQL 14) is never called. The readers and `privilege_drift_command()` are closed to `PUBLIC` and granted
 `EXECUTE`; the command runs with the caller's rights and never runs a statement.
 
-**v0.1 is read-only:** no history table, no alert state, no sampler, and no write grant. The contract
-check is negative: no `NOTIFY`, no claimed channel, no history table. Nothing is `SECURITY DEFINER`;
-the tool writes nothing, never a role, grant or credential.
+The readers and `privilege_drift_command()` are read-only. The sampler, the pruner, the two senders
+and the accept functions write only the extension's own tables, with the caller's rights. Nothing is
+`SECURITY DEFINER`, and the tool never changes a role, grant or credential.
 
 ## The fixture
 
-One scratch PostgreSQL instance per major, 14 to 18 and 19.0 when listed, created with a unique name
+One scratch PostgreSQL instance per major, 14 to 19, created with a unique name
 and a label and removed by exact name; no shared cluster, no prune. The fixture creates roles with a
 throwaway generated credential that is never stored; it does not copy a credential into a file.
 
@@ -158,8 +176,8 @@ non-superuser (not established); a superuser that cannot log in; a superuser and
 current session; a role with a current session; a clean cluster; and a system-catalog PUBLIC default
 that must not be reported. Each case asserts the finding, the certainty and the Act cost, and asserts
 that no output row contains a credential or hash. The fixture runs with and without
-`pg_read_all_stats`, and with and without superuser for the md5 check. The v0.2 sampler and history
-cases are not part of the v0.1 fixture.
+`pg_read_all_stats`, and with and without superuser for the md5 check. The sampler, history, alert,
+acceptance and 0.2.0 findings have their own fixtures (`test/05` to `test/16`).
 
 ## The one risk
 
@@ -187,21 +205,17 @@ role changes; cross-node fan-out; application dependency analysis; code analysis
 `pg_stat_statements` and workload history; and any host, path, credential or query text in a payload or
 history.
 
-## Stages
+## Releases
 
-1. Skeleton: control file, 0.1.0, install and uninstall scripts, grants matrix, lint, `pgxn.toml`, CI on
-   14 to 18 (and 19.0 when listed), and the contract check.
-2. Diagnose: the ranked answer, the text function, scenarios and a defects suite.
-3. Act: `privilege_drift_command()`, the statement and its cost, printed and never run.
-4. Benchmark script with a stated fixture and a self-check; upgrade check; uninstall check; tag v0.1.
-
-**v0.2**
-
-5. Detect and Review: the sampler, history, prune and the family alert.
+- 0.1.0: the Diagnose and Act readers, the finding history, what changed between samples, accepted
+  findings, and the alerts on the `privilege_drift` channel.
+- 0.2.0: the findings in "Findings added in 0.2.0", untrusted languages an extension owns, and
+  `pg_create_subscription`; ranks renumbered worst first. The update from 0.1.0 is proved by
+  `scripts/check-upgrade.sh`: an updated install matches a fresh one.
 
 ## What was checked while writing this
 
-The v0.1 and v0.2 findings are proved by the per-major fixtures in `test/`, the defect suite and CI
-on PostgreSQL 14 to 19.0. The remaining not-established cases are
+The findings are proved by the per-major fixtures in `test/`, the defect suite and CI on PostgreSQL
+14 to 19. The remaining not-established cases are
 named in the output; the `password_encryption` setting is readable without superuser, and session
 absence is certain from `pg_stat_activity.usesysid` without `pg_read_all_stats`.

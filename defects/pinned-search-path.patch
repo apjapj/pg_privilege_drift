@@ -1,6 +1,6 @@
---- a/pg_privilege_drift--0.1.0.sql
-+++ b/pg_privilege_drift--0.1.0.sql
-@@ -377,11 +377,7 @@
+--- a/pg_privilege_drift--0.2.0.sql
++++ b/pg_privilege_drift--0.2.0.sql
+@@ -432,11 +432,7 @@
            AND dep.objid = p.oid
            AND dep.deptype = 'e'
       )
@@ -12,4 +12,4 @@
 +     AND true -- defect: a pinned search_path is still reported as unpinned
     ORDER BY 3;
  
-   -- 10. PUBLIC on a column. A table-level query does not see attacl.
+   -- 12. SECURITY DEFINER with a pinned search_path that is still unsafe. Two forms. pg_temp not

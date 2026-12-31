@@ -1,5 +1,5 @@
 EXTENSION = pg_privilege_drift
-DATA      = pg_privilege_drift--0.1.0.sql
+DATA      = pg_privilege_drift--0.2.0.sql pg_privilege_drift--0.1.0--0.2.0.sql previous/pg_privilege_drift--0.1.0.sql
 PGFILEDESC = "pg_privilege_drift - who can do more than they should"
 
 PG_CONFIG = pg_config

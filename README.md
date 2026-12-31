@@ -5,8 +5,10 @@
 ![Terminal output of pg_privilege_drift on PostgreSQL 18: a role that can read server files, a table readable by PUBLIC, a security definer function executable by PUBLIC and its unpinned search_path, each with the REVOKE or ALTER that fixes it.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_privilege_drift.png)
 
 `pg_privilege_drift` finds privilege exposure in a PostgreSQL database with no configuration: PUBLIC
-grants, `SECURITY DEFINER` functions that anyone can call or that leave `search_path` open, md5
-password hashes, superusers and the roles that can become one, and powerful role attributes. Each
+grants, `SECURITY DEFINER` functions that anyone can call or that leave `search_path` open,
+functions in an untrusted language that ordinary roles can run, row-level security that does
+nothing, shared foreign-server logins, md5 password hashes, superusers and the roles that can become
+one, and powerful role attributes. Each
 finding says how certain it is, what the catalog cannot prove, and the least destructive `REVOKE` or
 `ALTER` that would reduce it. The tool prints that statement; it never runs it. It never touches
 credentials, never resets a password and never prints a password hash.
@@ -37,7 +39,7 @@ SELECT rank, kind, object, grantee, privilege, certainty
     3 | powerful predefined role | ops                  |         | pg_read_server_files | certain
     4 | public relation          | public.orders        | PUBLIC  | SELECT               | certain
     7 | public security definer  | public.reset_cache() | PUBLIC  | EXECUTE              | certain
-    9 | unpinned search_path     | public.reset_cache() |         | search_path          | certain
+   11 | unpinned search_path     | public.reset_cache() |         | search_path          | certain
 ```
 
 ```sql
@@ -88,8 +90,9 @@ settings, credentials or role attributes.
 `pg_privilege_drift` needs no desired state. It checks a fixed list of known risks, ranks them, and
 prints the fix. These findings are its own:
 
-- PUBLIC `EXECUTE` on a `SECURITY DEFINER` function, and `SECURITY DEFINER` without a pinned
-  `search_path`
+- PUBLIC `EXECUTE` on a `SECURITY DEFINER` function, `SECURITY DEFINER` without a pinned
+  `search_path`, and a pinned `search_path` that is still unsafe: `pg_temp` not last, or a schema
+  that another role can create objects in
 - md5 password hashes (read only by a superuser, and only as the `md5` prefix) and
   `password_encryption = md5`
 - superusers, roles that reach a superuser through membership, superusers that cannot log in, and
@@ -97,9 +100,19 @@ prints the fix. These findings are its own:
 - `CREATEROLE`, `CREATEDB`, `BYPASSRLS` and `REPLICATION` on non-superuser roles
 - members, direct or through a chain, of the predefined roles that reach past grants:
   `pg_execute_server_program`, `pg_read_server_files`, `pg_write_server_files`, `pg_read_all_data`,
-  `pg_write_all_data` and `pg_signal_backend`
+  `pg_write_all_data`, `pg_signal_backend` and (PostgreSQL 16 and later) `pg_create_subscription`
 - `SECURITY DEFINER` functions owned by a superuser that another role can execute
-- installed untrusted languages, and PUBLIC grants on large objects
+- installed untrusted languages, including the ones an extension installs (`plperlu`,
+  `plpython3u`), and the functions in them that PUBLIC or another role can execute, `SECURITY
+  DEFINER` ones first
+- row-level security that does nothing: policies on a table whose row security is off, a policy
+  that lets every role see every row, and a table owned by a login role without `FORCE ROW LEVEL
+  SECURITY`
+- a user mapping for PUBLIC on a foreign server (it says whether a password is stored, never what it
+  is), and PUBLIC grants on foreign-data wrappers, foreign servers and tablespaces
+- login roles that own objects (a review item: an owner holds every privilege and bypasses row
+  security unless it is forced)
+- PUBLIC grants on large objects
 - a finding history, what changed between two samples, accepted findings with a reason and an
   expiry, and onset and clear events on the `privilege_drift` channel
 
@@ -159,7 +172,11 @@ cannot see. The roles each function needs are in [INSTALL.md](INSTALL.md).
 
 The catalog has no login history, so "no current session" never means "unused". Without superuser
 the md5 role check is reported as not established, never as clean. The tool sees that a `SECURITY
-DEFINER` function has no pinned `search_path`; it does not parse the body. It does not read
+DEFINER` function has no pinned `search_path`, or an unsafe one; it does not parse the body, so it
+cannot say whether an unqualified name in it can actually be hijacked, or whether an untrusted-
+language function's arguments can steer a file or program call. Whether a PUBLIC user mapping stores
+a password is visible only to a superuser or a member of the server's owner; other roles are told it
+is not readable. Login-owner counts cover the current database and the shared catalogs. It does not read
 `pg_hba.conf`, TLS settings, audit logs, table rows or query text.
 
 ## PostgreSQL 13 and older
